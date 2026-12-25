@@ -172,13 +172,12 @@ om-code/
 ├── .agents/plugins/marketplace.json  # Codex marketplace
 ├── .claude-plugin/                   # Claude Code plugin manifest and marketplace
 ├── claude/                         # Claude Code mod and create-session skill
-│   └── lib/sessions.mjs            # shared session parser and animation
 ├── sessions/                       # built-in session files for all adapters
 ├── codex/                          # Codex hooks, tmux launcher, session command
 ├── opencode/                       # OpenCode V2 TUI plugin
 ├── pi/                             # Pi extension
 ├── agy/                            # Antigravity CLI plugin and hooks
-├── lib/                            # Local sessions and shared tmux pane
+├── lib/                            # Shared session parser, animation and tmux pane
 ├── main.go                         # Go launcher
 └── docs/sessions.md                 # shared session format
 ```

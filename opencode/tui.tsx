@@ -1,6 +1,6 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js'
-import { DEFAULT_SESSION, RANDOM, TICK_MS, activeSession, frameAt, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../claude/lib/sessions.mjs'
+import { DEFAULT_SESSION, RANDOM, TICK_MS, activeSession, frameAt, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../lib/sessions.mjs'
 import { loadLocalSessions } from '../lib/local-sessions.mjs'
 
 export default Plugin.define({

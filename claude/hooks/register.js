@@ -1,5 +1,5 @@
 // Draw a meditation band above the prompt while Claude works.
-import { DEFAULT_SESSION, OFF, RANDOM, TICK_MS, activeSession, configDirectory, frameAt, loadSessions, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../lib/sessions.mjs'
+import { DEFAULT_SESSION, OFF, RANDOM, TICK_MS, activeSession, configDirectory, frameAt, loadSessions, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../../lib/sessions.mjs'
 
 const STORE_KEY = 'om.session'
 

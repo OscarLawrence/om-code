@@ -1,4 +1,4 @@
-import { RANDOM, TICK_MS, activeSession, frameAt, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../claude/lib/sessions.mjs'
+import { RANDOM, TICK_MS, activeSession, frameAt, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../lib/sessions.mjs'
 import { configDir, loadLocalSessions } from '../lib/local-sessions.mjs'
 import { saveSelection, selection } from '../lib/selection.mjs'
 
