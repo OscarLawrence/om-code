@@ -1,0 +1,10 @@
+{
+  "om-code": {
+    "PreInvocation": [
+      { "command": "node ./scripts/turn.mjs", "timeout": 5 }
+    ],
+    "Stop": [
+      { "command": "node ./scripts/turn.mjs", "timeout": 5 }
+    ]
+  }
+}

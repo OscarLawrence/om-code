@@ -15,7 +15,10 @@ const usage = `Usage: om-code <command> [arguments]
   claude [args...]    Launch Claude Code with the om-code plugin
   opencode [args...]  Launch OpenCode V2 with the om-code TUI plugin
   codex [args...]     Launch Codex with the om-code tmux pane
-  session [name]      List Codex meditations or select one (including off)
+  pi [args...]        Launch Pi with the om-code extension
+  agy [args...]       Launch Antigravity CLI with the om-code tmux pane
+  session [--agent codex|agy] [name]
+                      List or select meditations (defaults to Codex)
 
 Agent arguments are passed through as written.
 Build the binary in the checkout, or set OM_CODE_ROOT to its path.
@@ -29,10 +32,15 @@ func main() {
 	}
 
 	switch args[0] {
-	case "claude", "opencode", "codex":
+	case "claude", "opencode", "codex", "pi", "agy":
 	case "session":
-		if len(args) > 2 {
-			fmt.Fprintln(os.Stderr, "Usage: om-code session [name]")
+		sessionArgs := args[1:]
+		if len(sessionArgs) > 0 && sessionArgs[0] == "--agent" && len(sessionArgs) >= 2 &&
+			(sessionArgs[1] == "codex" || sessionArgs[1] == "agy") {
+			sessionArgs = sessionArgs[2:]
+		}
+		if len(sessionArgs) > 1 || (len(sessionArgs) == 1 && sessionArgs[0] == "--agent") {
+			fmt.Fprintln(os.Stderr, "Usage: om-code session [--agent codex|agy] [name]")
 			os.Exit(2)
 		}
 	default:
@@ -77,10 +85,17 @@ func launch(command string, args []string) error {
 		args = append([]string{"--plugin-dir", plugin}, args...)
 	case "opencode":
 		entry = filepath.Join(root, "opencode", "tui.tsx")
+	case "pi":
+		entry = filepath.Join(root, "pi", "extension.mjs")
+		args = append([]string{"--extension", entry}, args...)
 	case "codex":
 		entry = filepath.Join(root, "codex", "with-om.sh")
 		program = "bash"
 		args = append([]string{entry}, args...)
+	case "agy":
+		entry = filepath.Join(root, "lib", "with-om.sh")
+		program = "bash"
+		args = append([]string{entry, "agy", "--no-server"}, args...)
 	case "session":
 		entry = filepath.Join(root, "codex", "om.mjs")
 		program = "node"

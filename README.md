@@ -14,10 +14,12 @@ Download the archive for your platform from [GitHub Releases](https://github.com
 ./om-code claude
 ./om-code opencode
 ./om-code codex resume
+./om-code pi
+./om-code agy
 ./om-code session box
 ```
 
-The launcher passes arguments through to the agent. For Claude Code and OpenCode it loads the plugin for that run without editing your configuration. For Codex, install the plugin once using the [Codex setup](#codex), then run the launcher from tmux. `om-code session [name]` lists or selects the Codex meditation.
+The launcher passes arguments through to the agent. For Claude Code, OpenCode, and Pi it loads the plugin or extension for that run. For Codex and Antigravity CLI, install the plugin once using the setup below, then run the launcher from tmux.
 
 The launcher uses the checkout next to the executable. You can symlink it onto your `PATH` or set `OM_CODE_ROOT` to the checkout if you move the binary.
 
@@ -28,6 +30,8 @@ The launcher uses the checkout next to the executable. You can symlink it onto y
 | [Claude Code](#claude-code) | Above the prompt |
 | [OpenCode](#opencode) | Above the prompt |
 | [Codex](#codex) | In a temporary tmux pane below Codex |
+| [Pi](#pi) | Above the prompt |
+| [Antigravity CLI](#antigravity-cli) | In a temporary tmux pane below `agy` |
 
 ### Claude Code
 
@@ -83,6 +87,34 @@ node /absolute/path/to/om-code/codex/om.mjs box   # select box breathing
 node /absolute/path/to/om-code/codex/om.mjs off   # hide the meditation
 ```
 
+### Pi
+
+Requires Pi with the `agent_settled` extension event (verified on 1.10.0). Run `om-code pi` or load the extension directly from this checkout:
+
+```bash
+pi --extension ./pi/extension.mjs
+```
+
+In Pi, use `/om`, `/om box`, or `/om off`.
+
+### Antigravity CLI
+
+Requires Antigravity CLI (`agy`, verified on 1.6.4), Node.js, and tmux. Install the plugin from this checkout:
+
+```bash
+agy plugin install ./agy
+```
+
+Review and enable the om-code hooks in `/plugin` if prompted. Launch from a tmux pane with `om-code agy` (or `./om-code agy` from this checkout). The launcher runs a standalone local session with `--no-server` so the hooks can reach its meditation pane.
+
+Run these commands from a shell to change the meditation:
+
+```bash
+om-code session --agent agy       # list sessions
+om-code session --agent agy box   # select box breathing
+om-code session --agent agy off   # hide the meditation
+```
+
 ## Switch sessions
 
 Send a prompt and the terminal shows the active meditation while the agent works:
@@ -93,7 +125,7 @@ Send a prompt and the terminal shows the active meditation while the agent works
  The agent is working. You do not need to watch every step.
 ```
 
-Claude Code and OpenCode use `/om`. Codex uses `om-code session` (or `node /path/to/om-code/codex/om.mjs`) with the same arguments. Each agent remembers its selection across launches.
+Claude Code, OpenCode, and Pi use `/om`. Use `om-code session` for Codex and `om-code session --agent agy` for Antigravity CLI, with the same arguments. Each agent remembers its selection across launches.
 
 | Command | Effect |
 | --- | --- |
@@ -110,7 +142,7 @@ Built-in sessions:
 
 ## Make your own session
 
-A session is a JSON file in `~/.config/om-code/sessions/<name>.json` (or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json`). All three agents use that folder and the same built-in sessions. The file name is the session name. A user file with the same name as a built-in session replaces it.
+A session is a JSON file in `~/.config/om-code/sessions/<name>.json` (or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json`). All supported agents use that folder and the same built-in sessions. The file name is the session name. A user file with the same name as a built-in session replaces it.
 
 Ask your coding agent, for example:
 
@@ -118,7 +150,7 @@ Ask your coding agent, for example:
 Create an om-code meditation session called "rain": slow rain drops, a 4-6 breath, and three lines about letting thoughts fall away.
 ```
 
-In Claude Code the `om-code:create-session` skill tells the agent the format. The next turn picks up the new file. Select it with `/om rain` in Claude Code or OpenCode, or `node /path/to/om-code/codex/om.mjs rain` in Codex.
+In Claude Code the `om-code:create-session` skill tells the agent the format. The next turn picks up the new file. Select it with `/om rain`, `om-code session rain` (Codex), or `om-code session --agent agy rain` (Antigravity CLI).
 
 You can also write the file by hand. The format is in [docs/sessions.md](docs/sessions.md).
 
@@ -140,6 +172,9 @@ om-code/
 │   └── sessions/                  # built-in session files for all adapters
 ├── codex/                          # Codex hooks, tmux launcher, session command
 ├── opencode/                       # OpenCode V2 TUI plugin
+├── pi/                             # Pi extension
+├── agy/                            # Antigravity CLI plugin and hooks
+├── lib/                            # Local sessions and shared tmux pane
 ├── main.go                         # Go launcher
 └── docs/sessions.md                 # shared session format
 ```

@@ -56,7 +56,7 @@ Give your coding agent a prompt like this:
 Create an om-code meditation session called "rain". Read docs/sessions.md (or the om-code create-session skill) for the format. Write ~/.config/om-code/sessions/rain.json with a 4-6 breath, slow rain drops as ASCII art, and three lines about letting thoughts fall away. Check that the file is valid JSON.
 ```
 
-In Claude Code, the `om-code:create-session` skill also describes the format. Select the new session with `/om rain` in Claude Code or OpenCode, or `node /path/to/om-code/codex/om.mjs rain` in Codex.
+In Claude Code, the `om-code:create-session` skill also describes the format. Select the new session with `/om rain` in Claude Code, OpenCode, or Pi; `om-code session rain` in Codex; or `om-code session --agent agy rain` in Antigravity CLI.
 
 ## Notes for adapter authors
 
