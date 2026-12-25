@@ -28,6 +28,7 @@ if (directory) {
       }
 
       if (state) {
+        if (event.cwd) state.cwd = event.cwd
         const temporary = join(directory, randomUUID())
         try {
           await writeFile(temporary, JSON.stringify(state), { flag: 'wx' })

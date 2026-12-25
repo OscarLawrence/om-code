@@ -19,6 +19,7 @@ async function updateTurn(directory, event) {
     state = { ...previous, busy: false }
   }
   if (!state) return
+  if (event.workspacePaths?.[0]) state.cwd = event.workspacePaths[0]
 
   const temporary = join(directory, randomUUID())
   try {

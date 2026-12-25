@@ -1,4 +1,4 @@
-import { OFF, TICK_MS, activeSession, frameAt, sessionList } from '../claude/lib/sessions.mjs'
+import { RANDOM, TICK_MS, activeSession, frameAt, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../claude/lib/sessions.mjs'
 import { configDir, loadLocalSessions } from '../lib/local-sessions.mjs'
 import { saveSelection, selection } from '../lib/selection.mjs'
 
@@ -7,31 +7,34 @@ const widget = 'om-code'
 export default function omCode(pi) {
   let timer
   let session
+  let randomName
 
   pi.registerCommand('om', {
     description: 'List or select an om-code meditation',
     async handler(args, ctx) {
       if (!ctx.hasUI) return
-      const { found, issues } = await loadLocalSessions()
-      const name = args.trim().toLowerCase()
-      if (!name || (name !== OFF && !found.has(name))) {
+      const { found, issues } = await loadLocalSessions({ agent: 'pi', projectDir: ctx.cwd })
+      const { name, error } = resolveSelection(args.trim().toLowerCase(), found)
+      if (!name) {
         const active = activeSession(await selection(configDir, 'pi'), found)
         const list = sessionList(active, found, issues, '/om')
-        ctx.ui.notify(name ? `No session named "${name}".\n\n${list}` : list, name ? 'warning' : 'info')
+        ctx.ui.notify(error ? error + '\n\n' + list : list, error ? 'warning' : 'info')
         return
       }
 
       await saveSelection(configDir, 'pi', name)
-      session = found.get(name)
-      ctx.ui.notify(name === OFF ? 'om-code: meditations are off.' : `om-code: now showing ${session.title}.`, 'info')
+      session = found.get(name === RANDOM ? randomName : name)
+      ctx.ui.notify(selectionMessage(name, found), 'info')
     },
   })
 
   pi.on('agent_start', async (_event, ctx) => {
     if (!ctx.hasUI || timer) return
     const start = performance.now()
-    const [{ found }, saved] = await Promise.all([loadLocalSessions(), selection(configDir, 'pi')])
-    session = found.get(activeSession(saved, found))
+    const [{ found }, saved] = await Promise.all([loadLocalSessions({ agent: 'pi', projectDir: ctx.cwd }), selection(configDir, 'pi')])
+    randomName = randomSessionName(found)
+    const active = activeSession(saved, found)
+    session = found.get(active === RANDOM ? randomName : active)
     let previous = ''
 
     function render() {
@@ -59,6 +62,7 @@ export default function omCode(pi) {
     if (!timer) return
     clearInterval(timer)
     timer = undefined
+    randomName = undefined
     ctx.ui.setWidget(widget, undefined)
   }
 

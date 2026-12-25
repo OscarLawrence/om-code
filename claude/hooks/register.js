@@ -1,5 +1,5 @@
 // Draw a meditation band above the prompt while Claude works.
-import { DEFAULT_SESSION, OFF, TICK_MS, activeSession, configDirectory, frameAt, loadSessions, sessionList } from '../lib/sessions.mjs'
+import { DEFAULT_SESSION, OFF, RANDOM, TICK_MS, activeSession, configDirectory, frameAt, loadSessions, randomSessionName, resolveSelection, selectionMessage, sessionList } from '../lib/sessions.mjs'
 
 const STORE_KEY = 'om.session'
 
@@ -9,13 +9,17 @@ async function reload($) {
   return loadSessions({
     list: (dir) => $.fs.list(dir),
     read: (path) => $.fs.read(path),
-  }, $.plugin.root + '/sessions', configDirectory(xdg, home))
+  }, $.plugin.root + '/sessions', configDirectory(xdg, home), {
+    agent: 'claude',
+    projectDir: await $.session.cwd(),
+  })
 }
 
 export function register(on) {
   let working = false
   let startedAt = null
   let active = DEFAULT_SESSION
+  let randomName
   let sessions = new Map()
   let problems = []
 
@@ -49,6 +53,7 @@ export function register(on) {
       const loaded = await reload($)
       sessions = loaded.found
       problems = loaded.issues
+      randomName = randomSessionName(sessions)
       $.ui.invalidate('ui.render')
     }
     return next(e)
@@ -58,6 +63,7 @@ export function register(on) {
     if (e.agentId === undefined) {
       working = false
       startedAt = null
+      randomName = undefined
       $.ui.invalidate('ui.render')
     }
     return next(e)
@@ -67,25 +73,23 @@ export function register(on) {
     const loaded = await reload($)
     sessions = loaded.found
     problems = loaded.issues
-    const arg = (e.args || '').trim().toLowerCase()
-    const list = () => sessionList(active, sessions, problems, '/om')
-    if (!arg) return { text: list(), isTextDisplayOnly: true }
-    if (arg !== OFF && !sessions.has(arg)) {
-      return { text: 'om-code: no session named "' + arg + '".\n\n' + list(), isTextDisplayOnly: true }
+    const { name, error } = resolveSelection((e.args || '').trim().toLowerCase(), sessions)
+    if (!name) {
+      const list = sessionList(active, sessions, problems, '/om')
+      return { text: error ? error + '\n\n' + list : list, isTextDisplayOnly: true }
     }
-    active = arg
-    await $.store.set(STORE_KEY, arg)
+    await $.store.set(STORE_KEY, name)
+    active = name
     $.ui.invalidate('ui.render')
-    const text = arg === OFF
-      ? 'om-code: meditations are off. Use /om <name> to turn one on.'
-      : 'om-code: now showing ' + sessions.get(arg).title + '.'
+    let text = selectionMessage(name, sessions)
+    if (name === OFF) text += ' Use /om <name> to turn one on.'
     return { text, isTextDisplayOnly: true }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     working = e.props.isWorking
     if (!working || e.props.hasSurvey || e.props.isCollapsed) return next(e)
-    const session = sessions.get(active)
+    const session = sessions.get(active === RANDOM ? randomName : active)
     if (!session) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)

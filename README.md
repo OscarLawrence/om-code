@@ -4,7 +4,7 @@ om-code turns the time you wait for your coding agent into a short meditation.
 
 While the agent works, om-code shows a breathing guide, a slow line of text, or simple ASCII art. When the agent stops, the screen goes away. There is no countdown.
 
-The screen is a **session**. om-code ships four small sessions, and you can make your own. A session is one JSON file. You can ask your coding agent to write one for you.
+The screen is a **session**. om-code ships eight small sessions, and you can make your own. A session is one JSON file. You can ask your coding agent to write one for you.
 
 ## Go launcher
 
@@ -131,18 +131,25 @@ Claude Code, OpenCode, and Pi use `/om`. Use `om-code session` for Codex and `om
 | --- | --- |
 | `/om` | List sessions and show the active one. |
 | `/om box` | Switch to the session named `box`. The choice is kept for later sessions. |
+| `/om random` | Pick a built-in or custom session at random on each turn. This is the default. The mode stays on until you select a session or `off`. |
 | `/om off` | Stop showing meditations. |
 
 Built-in sessions:
 
-- `breathe` — a slow 4-2-6 breath with gentle reminders
-- `box` — box breathing, four equal counts
-- `unclench` — a slow body scan
-- `drift` — drifting waves and thoughts that pass
+- `breathe` — a ripple that opens and closes with a 4-2-6 breath
+- `box` — box breathing, with a dot that traces the square
+- `unclench` — a body scan on a small figure
+- `drift` — a paper boat crossing slow water
+- `rain` — rain falling into a puddle
+- `campfire` — a small flickering fire
+- `stars` — a night sky with a falling star
+- `sprout` — a plant that slowly grows
 
 ## Make your own session
 
-A session is a JSON file in `~/.config/om-code/sessions/<name>.json` (or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json`). All supported agents use that folder and the same built-in sessions. The file name is the session name. A user file with the same name as a built-in session replaces it.
+A session is a JSON file in `~/.config/om-code/sessions/<name>.json` (or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json`). All supported agents use that folder and the same built-in sessions. The file name is the session name.
+
+Two more folders are optional: `~/.config/om-code/<agent>/sessions/` for one agent (`claude`, `opencode`, `pi`, `codex` or `agy`), and `.om-code/sessions/` in your project. A project file replaces an agent file, which replaces a shared file, which replaces a built-in one of the same name.
 
 Ask your coding agent, for example:
 
@@ -156,10 +163,7 @@ You can also write the file by hand. The format is in [docs/sessions.md](docs/se
 
 ## Develop
 
-```bash
-claude plugin validate ./claude   # static checks on the mod
-claude plugin test ./claude        # tests without a session
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build and test commands.
 
 ## Layout
 
@@ -168,8 +172,8 @@ om-code/
 ├── .agents/plugins/marketplace.json  # Codex marketplace
 ├── .claude-plugin/marketplace.json   # Claude Code marketplace
 ├── claude/                         # Claude Code mod and create-session skill
-│   ├── lib/sessions.mjs            # shared session parser and animation
-│   └── sessions/                  # built-in session files for all adapters
+│   └── lib/sessions.mjs            # shared session parser and animation
+├── sessions/                       # built-in session files for all adapters
 ├── codex/                          # Codex hooks, tmux launcher, session command
 ├── opencode/                       # OpenCode V2 TUI plugin
 ├── pi/                             # Pi extension

@@ -6,10 +6,14 @@ A session is one JSON file that tells om-code what to show in the terminal while
 
 | Folder | Who writes it |
 | --- | --- |
-| `~/.config/om-code/sessions/<name>.json` or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json` | The user, or their coding agent. |
-| `claude/sessions/` | The built-in sessions used by all three agents. |
+| `sessions/` in the om-code checkout | The built-in sessions used by all supported agents. |
+| `~/.config/om-code/sessions/` | Your sessions, for every agent. |
+| `~/.config/om-code/<agent>/sessions/` | Your sessions for one agent: `claude`, `opencode`, `pi`, `codex` or `agy`. |
+| `.om-code/sessions/` in the directory the agent works in | A project's sessions. |
 
-The file name is the session name. Use lowercase letters, digits, `-` and `_` only. Do not use the name `off`. A user file replaces a built-in file with the same name. Agent plugins reload the folder at the start of each turn, so a new file shows up without a restart.
+With `XDG_CONFIG_HOME` set, `$XDG_CONFIG_HOME` replaces `~/.config`. When two folders hold the same name, the one lower in this table wins.
+
+The file name is the session name. Use lowercase letters, digits, `-` and `_` only. The names `off` and `random` are reserved for commands. Agent plugins reload the folder at the start of each turn, so a new file shows up without a restart.
 
 ## Format
 
@@ -64,4 +68,4 @@ In Claude Code, the `om-code:create-session` skill also describes the format. Se
 - The breathing bar fills on `in`, stays full on `hold`, empties on `out`, and stays empty on `rest`. A phase with 0 seconds is skipped.
 - Words rotate by the sum of their `seconds`. Art frames rotate by `art.seconds`.
 - Track the time since the current turn started, not since the session started. Reset the animation clock on each new turn.
-- Persist the session name (or `off`) across launches. Each adapter has its own saved selection.
+- Persist the session name, `random`, or `off` across launches. Each adapter has its own saved selection. In `random` mode, pick once per turn from the loaded sessions and keep the pick for that turn. Consecutive turns can pick the same session.

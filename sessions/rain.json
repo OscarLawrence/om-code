@@ -1,0 +1,26 @@
+{
+  "title": "Rain",
+  "description": "Listen to rain fall into a puddle.",
+  "art": {
+    "frames": [
+      "  '      '          '    \n    '      '           ' \n      '        '  '      \n__o_______.______O______ ",
+      "      '        '  '      \n  '      '          '    \n    '      '           ' \n__O____o_________.______ ",
+      "    '      '           ' \n      '        '  '      \n  '      '          '    \n__._____O____o__________ "
+    ],
+    "seconds": 0.5
+  },
+  "words": [
+    {
+      "text": "Rain does not hurry. Neither do you.",
+      "seconds": 12
+    },
+    {
+      "text": "Name one sound you can hear right now.",
+      "seconds": 12
+    },
+    {
+      "text": "Let each drop take a little tension with it.",
+      "seconds": 12
+    }
+  ]
+}

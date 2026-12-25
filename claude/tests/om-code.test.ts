@@ -2,6 +2,8 @@ import { expect, mock, test } from 'claude-code/testing'
 
 const HOME = '/home/test'
 const USER_DIR = HOME + '/.config/om-code/sessions'
+const AGENT_DIR = HOME + '/.config/om-code/claude/sessions'
+const PROJECT_DIR = '/work/.om-code/sessions'
 
 // Small session files that stand in for the built-in ones
 const BUILTIN: Record<string, string> = {
@@ -40,7 +42,7 @@ const BAND = (isWorking: boolean) =>
     },
   }) as const
 
-type World = { builtin: Record<string, string>; user: Record<string, string>; saved?: [string, unknown][] }
+type World = { builtin: Record<string, string>; user: Record<string, string>; agent?: Record<string, string>; project?: Record<string, string>; saved?: [string, unknown][] }
 
 // Stub the mods API calls the mod makes, with files in memory
 async function setUp($: any, on: any, world: World) {
@@ -49,15 +51,21 @@ async function setUp($: any, on: any, world: World) {
   on('session.start', () => ({ cwd: '/work' }))
   on('command.register', () => ({ value: undefined }))
   on('env.get', ($: any, e: any) => ({ value: e.name === 'HOME' ? HOME : undefined }))
+  on('session.cwd', () => ({ value: '/work' }))
+  const folder = (path: string) =>
+    path === USER_DIR ? world.user
+      : path === AGENT_DIR ? world.agent ?? {}
+      : path === PROJECT_DIR ? world.project ?? {}
+      : world.builtin
   on('fs.list', ($: any, e: any) => {
-    const dir = e.path === USER_DIR ? world.user : world.builtin
+    const dir = folder(e.path)
     return {
       value: Object.keys(dir).map((name) => ({ name, kind: 'file', size: dir[name].length, mtimeMs: 0 })),
     }
   })
   on('fs.read', ($: any, e: any) => {
     const name = e.path.split('/').pop()
-    const dir = e.path.startsWith(USER_DIR) ? world.user : world.builtin
+    const dir = folder(e.path.slice(0, e.path.lastIndexOf('/')))
     if (!(name in dir)) return { deny: 'no such file' }
     return { value: dir[name] }
   })
@@ -74,7 +82,7 @@ async function setUp($: any, on: any, world: World) {
 }
 
 test('shows the meditation screen while Claude works, and moves with time', async ($, on) => {
-  const { clock } = await setUp($, on, { builtin: BUILTIN, user: {} })
+  const { clock } = await setUp($, on, { builtin: BUILTIN, user: {}, saved: [['om.session', 'breathe']] })
   await $.turn.start({ text: 'fix the tests', turnId: 't1' })
 
   const ui = await $.ui.mount(BAND(true) as any)
@@ -113,6 +121,7 @@ test('/om lists sessions, /om <name> switches the session and saves it', async (
   const list = await $.command.run({ command: 'om', args: '' })
   expect(list.text).toContain('breathe')
   expect(list.text).toContain('box')
+  expect(list.text).toContain('random — pick a session at random each turn')
   expect(list.text).toContain('off')
 
   const picked = await $.command.run({ command: 'om', args: 'box' })
@@ -124,6 +133,34 @@ test('/om lists sessions, /om <name> switches the session and saves it', async (
   expect(await ui.find({ type: 'Text', text: /om-code · Box Breathing/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Box word/ })).toBeDefined()
   await ui.unmount()
+})
+
+test('/om random saves the mode and picks from the sessions loaded for each turn', async ($, on) => {
+  const user: Record<string, string> = {
+    'walk.json': JSON.stringify({ title: 'Walk', words: ['Take a walk in your mind'] }),
+    'bad.json': '{ not json',
+  }
+  const { saved } = await setUp($, on, { builtin: {}, user, saved: [['om.session', 'off']] })
+
+  const enabled = await $.command.run({ command: 'om', args: 'random' })
+  expect(enabled.text).toContain('random session each turn')
+  expect(saved.get('om.session')).toBe('random')
+  const list = await $.command.run({ command: 'om', args: '' })
+  expect(list.text).toContain('● random')
+
+  await $.turn.start({ text: 'first', turnId: 'random-1' })
+  const first = await $.ui.mount(BAND(true) as any)
+  expect(await first.find({ type: 'Text', text: /om-code · Walk/ })).toBeDefined()
+  await first.unmount()
+  await $.turn.complete({ turnId: 'random-1', reason: 'answer', answer: 'ok', durationMs: 1000, isAborted: false })
+
+  delete user['walk.json']
+  user['rain.json'] = JSON.stringify({ title: 'Rain', words: ['Listen to the drops'] })
+  await $.turn.start({ text: 'second', turnId: 'random-2' })
+  const second = await $.ui.mount(BAND(true) as any)
+  expect(await second.find({ type: 'Text', text: /om-code · Rain/ })).toBeDefined()
+  expect(saved.get('om.session')).toBe('random')
+  await second.unmount()
 })
 
 test('/om off hides the screen', async ($, on) => {
@@ -145,7 +182,7 @@ test('loads user sessions, reports broken files, and keeps working', async ($, o
     'walk.json': JSON.stringify({ title: 'Walk', breath: { in: 3, out: 5 }, words: ['Take a walk in your mind'] }),
     'bad.json': '{ not json',
   }
-  await setUp($, on, { builtin: BUILTIN, user })
+  await setUp($, on, { builtin: BUILTIN, user, saved: [['om.session', 'breathe']] })
   await $.turn.start({ text: 'x', turnId: 't5' })
 
   const list = await $.command.run({ command: 'om', args: '' })
@@ -170,4 +207,29 @@ test('the saved session is used again on the next session', async ($, on) => {
   const ui = await $.ui.mount(BAND(true) as any)
   expect(await ui.find({ type: 'Text', text: /om-code · Box Breathing/ })).toBeDefined()
   await ui.unmount()
+})
+
+test('random is the default when nothing is saved', async ($, on) => {
+  await setUp($, on, { builtin: BUILTIN, user: {} })
+  const list = await $.command.run({ command: 'om', args: '' })
+  expect(list.text).toContain('● random')
+
+  await $.turn.start({ text: 'x', turnId: 't7' })
+  const ui = await $.ui.mount(BAND(true) as any)
+  expect(await ui.find({ type: 'Text', text: /om-code · (Breathe|Box Breathing)/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('project sessions replace agent sessions, which replace shared ones', async ($, on) => {
+  const file = (title: string) => JSON.stringify({ title, words: ['x'] })
+  await setUp($, on, {
+    builtin: BUILTIN,
+    user: { 'walk.json': file('Shared Walk'), 'sit.json': file('Shared Sit') },
+    agent: { 'walk.json': file('Agent Walk'), 'sit.json': file('Agent Sit') },
+    project: { 'walk.json': file('Project\u001b Walk') },
+  })
+  const walk = await $.command.run({ command: 'om', args: 'walk' })
+  expect(walk.text).toContain('Project  Walk')
+  const sit = await $.command.run({ command: 'om', args: 'sit' })
+  expect(sit.text).toContain('Agent Sit')
 })

@@ -1,0 +1,33 @@
+{
+  "title": "Sprout",
+  "description": "Watch a small plant grow.",
+  "art": {
+    "frames": [
+      "       \n       \n       \n     . ",
+      "       \n       \n       \n     | ",
+      "       \n       \n     \\|\n     | ",
+      "       \n       \n    \\|/\n     | ",
+      "       \n     | \n    \\|/\n     | ",
+      "       \n    \\|/\n    \\|/\n     | ",
+      "    (@)\n    \\|/\n    \\|/\n     | ",
+      "    (@)\n    \\|/\n    \\|/\n     | ",
+      "    (@)\n    \\|/\n    \\|/\n     | ",
+      "    (@)\n    \\|/\n    \\|/\n     | "
+    ],
+    "seconds": 4
+  },
+  "words": [
+    {
+      "text": "Good things grow while you are not pulling at them.",
+      "seconds": 14
+    },
+    {
+      "text": "Sit a little taller, like something reaching for light.",
+      "seconds": 12
+    },
+    {
+      "text": "Have you had some water lately?",
+      "seconds": 10
+    }
+  ]
+}

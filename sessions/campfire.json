@@ -1,0 +1,27 @@
+{
+  "title": "Campfire",
+  "description": "Sit by a small fire.",
+  "art": {
+    "frames": [
+      "      (      \n     ) )     \n    ( ( )    \n   =\\\\_//=   ",
+      "       )     \n     ( (     \n    ) ) (    \n   =\\\\_//=   ",
+      "     '       \n      ) )    \n    ( )  )   \n   =\\\\_//=   ",
+      "        .    \n    ( (      \n   (  ) )    \n   =\\\\_//=   "
+    ],
+    "seconds": 0.5
+  },
+  "words": [
+    {
+      "text": "Watch the flames. There is nothing to read in them.",
+      "seconds": 12
+    },
+    {
+      "text": "Let your face grow warm and still.",
+      "seconds": 12
+    },
+    {
+      "text": "Some things take as long as they take.",
+      "seconds": 12
+    }
+  ]
+}

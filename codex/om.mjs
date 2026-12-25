@@ -1,19 +1,20 @@
-import { OFF, activeSession, sessionList } from '../claude/lib/sessions.mjs'
+import { activeSession, resolveSelection, selectionMessage, sessionList } from '../claude/lib/sessions.mjs'
 import { configDir, loadLocalSessions } from '../lib/local-sessions.mjs'
 import { saveSelection, selection } from '../lib/selection.mjs'
 
-async function choose(agent, name) {
-  const { found, issues } = await loadLocalSessions()
+async function choose(agent, arg) {
+  const { found, issues } = await loadLocalSessions({ agent, projectDir: process.cwd() })
   const selected = activeSession(await selection(configDir, agent), found)
   const command = agent === 'agy'
     ? 'om-code session --agent agy'
     : 'node ' + JSON.stringify(process.argv[1])
   const list = () => sessionList(selected, found, issues, command)
+  const { name, error } = resolveSelection(arg, found)
+  if (error) throw new Error(error + '\n\n' + list())
   if (!name) return list()
-  if (name !== OFF && !found.has(name)) throw new Error(`No session named "${name}".\n\n${list()}`)
 
   await saveSelection(configDir, agent, name)
-  return name === OFF ? 'om-code: meditations are off.' : `om-code: now showing ${found.get(name).title}.`
+  return selectionMessage(name, found)
 }
 
 try {

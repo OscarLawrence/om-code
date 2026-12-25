@@ -1,0 +1,40 @@
+{
+  "title": "Breathe",
+  "description": "A ripple that opens and closes with a 4-2-6 breath.",
+  "breath": {
+    "in": 4,
+    "hold": 2,
+    "out": 6
+  },
+  "art": {
+    "frames": [
+      "            o            ",
+      "         (  o  )         ",
+      "      (  (  o  )  )      ",
+      "   (  (  (  o  )  )  )   ",
+      "(  (  (  (  o  )  )  )  )",
+      "(  (  (  (  o  )  )  )  )",
+      "(  (  (  (  o  )  )  )  )",
+      "   (  (  (  o  )  )  )   ",
+      "      (  (  o  )  )      ",
+      "      (  (  o  )  )      ",
+      "         (  o  )         ",
+      "            o            "
+    ],
+    "seconds": 1
+  },
+  "words": [
+    {
+      "text": "Follow the ripple. Out as it closes, in as it opens.",
+      "seconds": 12
+    },
+    {
+      "text": "The agent is working. You do not need to watch every step.",
+      "seconds": 12
+    },
+    {
+      "text": "Let the out-breath be longer than the in-breath.",
+      "seconds": 12
+    }
+  ]
+}

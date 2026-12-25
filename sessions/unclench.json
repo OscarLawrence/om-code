@@ -1,0 +1,36 @@
+{
+  "title": "Unclench",
+  "description": "A body scan, one part at a time.",
+  "art": {
+    "frames": [
+      "  O  <- jaw      \n /|\\             \n  |              \n / \\             ",
+      "  O              \n /|\\ <- shoulders\n  |              \n / \\             ",
+      "  O              \n /|\\             \n  |  <- hands    \n / \\             ",
+      "  O              \n /|\\             \n  |  <- belly    \n / \\             ",
+      "  O              \n /|\\             \n  |              \n / \\ <- feet     "
+    ],
+    "seconds": 10
+  },
+  "words": [
+    {
+      "text": "Unclench your jaw. Let your tongue rest.",
+      "seconds": 10
+    },
+    {
+      "text": "Drop your shoulders away from your ears.",
+      "seconds": 10
+    },
+    {
+      "text": "Open your hands. Let the fingers be soft.",
+      "seconds": 10
+    },
+    {
+      "text": "Let your belly be loose. No need to hold it in.",
+      "seconds": 10
+    },
+    {
+      "text": "Feel your feet on the floor. You are supported.",
+      "seconds": 10
+    }
+  ]
+}

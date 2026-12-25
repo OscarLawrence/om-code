@@ -1,10 +1,17 @@
 // Shared session format and animation, with no host or filesystem dependencies.
 export const OFF = 'off'
-export const DEFAULT_SESSION = 'breathe'
+export const RANDOM = 'random'
+export const DEFAULT_SESSION = RANDOM
 export const TICK_MS = 250
 const BAR_WIDTH = 16
 const LABEL_WIDTH = 12
 const DEFAULT_WORD_SECONDS = 10
+
+// Project session files come from whatever repository is open, so never let
+// their text carry terminal control sequences.
+function plain(text) {
+  return text.replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, ' ')
+}
 
 function clampNumber(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -30,8 +37,8 @@ function parseSession(name, text) {
 
   const session = {
     name,
-    title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim().slice(0, 60) : name,
-    description: typeof raw.description === 'string' ? raw.description.trim().slice(0, 160) : '',
+    title: typeof raw.title === 'string' && raw.title.trim() ? plain(raw.title).trim().slice(0, 60) : name,
+    description: typeof raw.description === 'string' ? plain(raw.description).trim().slice(0, 160) : '',
   }
 
   if (raw.breath !== undefined) {
@@ -61,7 +68,7 @@ function parseSession(name, text) {
         item && typeof item === 'object' && typeof item.seconds === 'number' && item.seconds > 0
           ? clampNumber(item.seconds, 1, 300)
           : DEFAULT_WORD_SECONDS
-      words.push({ text: text.trim().slice(0, 400), seconds })
+      words.push({ text: plain(text).trim().slice(0, 400), seconds })
     }
     if (words.length) session.words = words.slice(0, 50)
   }
@@ -78,7 +85,7 @@ function parseSession(name, text) {
           .replace(/\r/g, '')
           .split('\n')
           .slice(0, 8)
-          .map((line) => line.slice(0, 120)),
+          .map((line) => plain(line).slice(0, 120)),
       )
       .filter((frame) => frame.some((line) => line.trim()))
     if (frames.length) {
@@ -115,6 +122,10 @@ async function readSessionsDir(fs, dir, into, issues) {
       issues.push(entry.name + ': use lowercase letters, digits, - and _ in the name')
       continue
     }
+    if (name === RANDOM) {
+      issues.push(entry.name + ': random is reserved; rename this file to use the session')
+      continue
+    }
     let text
     try {
       text = await fs.read(dir + '/' + entry.name)
@@ -134,17 +145,40 @@ export function configDirectory(xdg, home) {
   return null
 }
 
-// Load built-in sessions, then user sessions (which replace built-ins by name).
-export async function loadSessions(fs, builtins, configDir) {
+// Load sessions from the widest scope to the narrowest, so a later file replaces
+// an earlier one with the same name: built-in, the user's, the user's for this
+// agent, then the project's.
+export async function loadSessions(fs, builtins, configDir, { agent, projectDir } = {}) {
   const found = new Map()
   const issues = []
   await readSessionsDir(fs, builtins, found, issues)
-  if (configDir) await readSessionsDir(fs, configDir + '/sessions', found, issues)
+  if (configDir) {
+    await readSessionsDir(fs, configDir + '/sessions', found, issues)
+    if (agent) await readSessionsDir(fs, configDir + '/' + agent + '/sessions', found, issues)
+  }
+  if (projectDir) await readSessionsDir(fs, projectDir.replace(/\/+$/, '') + '/.om-code/sessions', found, issues)
   return { found, issues }
 }
 
 export function activeSession(saved, sessions) {
-  return saved === OFF || sessions.has(saved) ? saved : DEFAULT_SESSION
+  return saved === OFF || saved === RANDOM || sessions.has(saved) ? saved : DEFAULT_SESSION
+}
+
+export function randomSessionName(sessions) {
+  const names = [...sessions.keys()]
+  return names[Math.floor(Math.random() * names.length)]
+}
+
+export function resolveSelection(arg, sessions) {
+  if (!arg) return {}
+  if (arg === OFF || arg === RANDOM || sessions.has(arg)) return { name: arg }
+  return { error: `No session named "${arg}".` }
+}
+
+export function selectionMessage(name, sessions) {
+  if (name === RANDOM) return 'om-code: picking a random session each turn.'
+  if (name === OFF) return 'om-code: meditations are off.'
+  return 'om-code: now showing ' + sessions.get(name).title + '.'
 }
 
 // Which breath phase is running and how full the bar is (0 to 1).
@@ -178,6 +212,7 @@ export function sessionList(active, sessions, problems, command) {
     const mark = name === active ? '● ' : '○ '
     lines.push(mark + name + (session.description ? ' — ' + session.description : ''))
   }
+  lines.push((active === RANDOM ? '● ' : '○ ') + 'random — pick a session at random each turn')
   lines.push((active === OFF ? '● ' : '○ ') + 'off — stop showing meditations')
   if (problems.length) {
     lines.push('')
@@ -187,6 +222,7 @@ export function sessionList(active, sessions, problems, command) {
   lines.push('')
   lines.push('Use ' + command + ' <name> to choose a session.')
   lines.push('Your own sessions: ~/.config/om-code/sessions/<name>.json')
+  lines.push('Project sessions: .om-code/sessions/<name>.json')
   return lines.join('\n')
 }
 

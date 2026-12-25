@@ -11,7 +11,9 @@ The file lives here:
 
 `~/.config/om-code/sessions/<name>.json`
 
-The file name is the session name. Use lowercase letters, digits, `-` and `_` only. Create the folder if it does not exist. Do not use the name `off`.
+Use `.om-code/sessions/<name>.json` in the project instead when the user asks for a project session, or `~/.config/om-code/<agent>/sessions/<name>.json` for one agent only (`claude`, `opencode`, `pi`, `codex` or `agy`).
+
+The file name is the session name. Use lowercase letters, digits, `-` and `_` only. Create the folder if it does not exist. The names `off` and `random` are reserved for commands.
 
 ## Format
 
@@ -55,4 +57,4 @@ Limits: title 60 characters, description 160, each word 400, each art line 120 c
 3. Check that the file is valid JSON.
 4. Tell the user the name and that the session appears on the next turn. They choose it with `/om <name>`.
 
-If the user asks to replace a built-in session (`breathe`, `box`, `unclench`, `drift`), write the file with that name.
+If the user asks to replace a built-in session (`breathe`, `box`, `unclench`, `drift`, `rain`, `campfire`, `stars`, `sprout`), write the file with that name.
