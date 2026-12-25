@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "om-code",
-      "source": "./claude",
+      "source": "./",
       "description": "Shows a calm meditation screen above the prompt while Claude works."
     }
   ]

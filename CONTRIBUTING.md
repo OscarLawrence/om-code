@@ -12,8 +12,8 @@ go test ./...
 For Claude Code changes, run the plugin checks with a version of Claude Code that supports mods:
 
 ```sh
-claude plugin validate ./claude
-claude plugin test ./claude
+claude plugin validate .claude-plugin/plugin.json
+claude plugin test .
 ```
 
 Use the [README](README.md#choose-your-agent) to try changes in the affected agents. For session commands, try listing sessions, choosing a named session, running several turns in `random` mode, and turning meditations `off`.

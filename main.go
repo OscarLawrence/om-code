@@ -80,7 +80,7 @@ func launch(command string, args []string) error {
 	env := os.Environ()
 	switch command {
 	case "claude":
-		plugin := filepath.Join(root, "claude")
+		plugin := root
 		entry = filepath.Join(plugin, ".claude-plugin", "plugin.json")
 		args = append([]string{"--plugin-dir", plugin}, args...)
 	case "opencode":

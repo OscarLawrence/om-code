@@ -2,5 +2,7 @@
   "name": "om-code",
   "version": "0.1.0",
   "description": "Shows a calm meditation screen above the prompt while Claude works.",
-  "author": { "name": "om-code" }
+  "author": { "name": "om-code" },
+  "hooks": "./claude/hooks/hooks.json",
+  "skills": "./claude/skills/"
 }

@@ -40,7 +40,7 @@ Requires Claude Code 2.1.287 or later (mods).
 Try it without installing:
 
 ```bash
-claude --plugin-dir ./claude
+claude --plugin-dir .
 ```
 
 Or install it as a plugin:
@@ -170,7 +170,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for build and test commands.
 ```text
 om-code/
 ├── .agents/plugins/marketplace.json  # Codex marketplace
-├── .claude-plugin/marketplace.json   # Claude Code marketplace
+├── .claude-plugin/                   # Claude Code plugin manifest and marketplace
 ├── claude/                         # Claude Code mod and create-session skill
 │   └── lib/sessions.mjs            # shared session parser and animation
 ├── sessions/                       # built-in session files for all adapters
