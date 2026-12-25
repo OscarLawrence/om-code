@@ -1,0 +1,17 @@
+{
+  "title": "Drift",
+  "description": "Slow waves and thoughts that pass.",
+  "art": {
+    "frames": [
+      "   ~     ~     ~     ~\n ~~~~  ~~~~  ~~~~  ~~~~ ",
+      "  ~     ~     ~     ~  \n  ~~~~  ~~~~  ~~~~  ~~~~",
+      " ~     ~     ~     ~   \n~~~~  ~~~~  ~~~~  ~~~~  "
+    ],
+    "seconds": 1.5
+  },
+  "words": [
+    { "text": "Thoughts come and go, like waves. Let them pass.", "seconds": 12 },
+    { "text": "You do not need to solve anything right now.", "seconds": 10 },
+    { "text": "Wait for the agent. The answer will come to you.", "seconds": 12 }
+  ]
+}

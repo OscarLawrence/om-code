@@ -1,0 +1,12 @@
+{
+  "name": "om-code",
+  "interface": { "displayName": "om-code" },
+  "plugins": [
+    {
+      "name": "om-code",
+      "source": { "source": "local", "path": "./codex" },
+      "policy": { "installation": "AVAILABLE" },
+      "category": "Productivity"
+    }
+  ]
+}

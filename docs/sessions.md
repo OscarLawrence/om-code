@@ -1,0 +1,67 @@
+# om-code sessions
+
+A session is one JSON file that tells om-code what to show in the terminal while a coding agent works. The screen goes away when the agent stops. A session must not contain a timer or a countdown.
+
+## Where sessions live
+
+| Folder | Who writes it |
+| --- | --- |
+| `~/.config/om-code/sessions/<name>.json` or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json` | The user, or their coding agent. |
+| `claude/sessions/` | The built-in sessions used by all three agents. |
+
+The file name is the session name. Use lowercase letters, digits, `-` and `_` only. Do not use the name `off`. A user file replaces a built-in file with the same name. Agent plugins reload the folder at the start of each turn, so a new file shows up without a restart.
+
+## Format
+
+A session is one JSON object. It needs at least one of `breath`, `words` or `art`.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `title` | string | Name in the screen header. The file name is used when this is missing. |
+| `description` | string | One short line shown when the user lists sessions. |
+| `breath` | object | A breathing guide. Fields `in`, `hold`, `out`, `rest` are seconds. Each field is optional; 0 skips that phase. At least one phase must be over 0. |
+| `words` | list | Lines shown in turn. Each item is a string, or `{ "text": "...", "seconds": 10 }`. Default: 10 seconds. |
+| `art` | object | `{ "frames": ["frame 1", "frame 2"], "seconds": 1.5 }`. Each frame is a string; use `\n` for more than one line. The frames cycle. A bare list of frames is also accepted. |
+
+Limits: title 60 characters, description 160, each word 400, each art line 120 characters, 8 lines per frame, 60 frames, 50 words. Keep the whole screen small: one to two lines per word, and at most 4 lines of art. Long lines may wrap or get clipped depending on the terminal surface.
+
+## Example
+
+`~/.config/om-code/sessions/walk.json`:
+
+```json
+{
+  "title": "Walk",
+  "description": "A short walk in your mind.",
+  "breath": { "in": 4, "out": 6 },
+  "words": [
+    { "text": "Picture a path you know well.", "seconds": 10 },
+    { "text": "Walk it slowly. Feel the ground under each step.", "seconds": 10 }
+  ]
+}
+```
+
+## What makes a good session
+
+- Short, gentle sentences. One idea per line.
+- Give the reader something to do: breathe, relax a body part, or let a thought pass.
+- Use realistic breath times: `in` 3 to 5 seconds, `hold` 2 to 4 seconds, `out` 5 to 8 seconds.
+- Do not tell the reader to wait for a time limit. The agent decides when the session ends.
+
+## Make one with a coding agent
+
+Give your coding agent a prompt like this:
+
+```text
+Create an om-code meditation session called "rain". Read docs/sessions.md (or the om-code create-session skill) for the format. Write ~/.config/om-code/sessions/rain.json with a 4-6 breath, slow rain drops as ASCII art, and three lines about letting thoughts fall away. Check that the file is valid JSON.
+```
+
+In Claude Code, the `om-code:create-session` skill also describes the format. Select the new session with `/om rain` in Claude Code or OpenCode, or `node /path/to/om-code/codex/om.mjs rain` in Codex.
+
+## Notes for adapter authors
+
+- Draw the session only while the agent is working. Remove it when the turn ends, including when the user stops the turn.
+- The breathing bar fills on `in`, stays full on `hold`, empties on `out`, and stays empty on `rest`. A phase with 0 seconds is skipped.
+- Words rotate by the sum of their `seconds`. Art frames rotate by `art.seconds`.
+- Track the time since the current turn started, not since the session started. Reset the animation clock on each new turn.
+- Persist the session name (or `off`) across launches. Each adapter has its own saved selection.

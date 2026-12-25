@@ -1,0 +1,6 @@
+{
+  "name": "om-code",
+  "version": "0.1.0",
+  "description": "Shows a meditation in tmux while Codex works.",
+  "hooks": "./hooks/hooks.json"
+}

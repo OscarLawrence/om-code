@@ -1,0 +1,12 @@
+{
+  "name": "om-code",
+  "owner": { "name": "om-code" },
+  "description": "Meditation screens for coding agents",
+  "plugins": [
+    {
+      "name": "om-code",
+      "source": "./claude",
+      "description": "Shows a calm meditation screen above the prompt while Claude works."
+    }
+  ]
+}

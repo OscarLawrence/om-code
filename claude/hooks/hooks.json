@@ -1,0 +1,4 @@
+{
+  "description": "The om-code hooks module",
+  "modules": ["./register.js"]
+}

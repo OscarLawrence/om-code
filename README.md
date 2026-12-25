@@ -1,0 +1,145 @@
+# om-code
+
+om-code turns the time you wait for your coding agent into a short meditation.
+
+While the agent works, om-code shows a breathing guide, a slow line of text, or simple ASCII art. When the agent stops, the screen goes away. There is no countdown.
+
+The screen is a **session**. om-code ships four small sessions, and you can make your own. A session is one JSON file. You can ask your coding agent to write one for you.
+
+## Go launcher
+
+Download the archive for your platform from [GitHub Releases](https://github.com/OscarLawrence/om-code/releases). Extract it and keep the `om-code` executable alongside the bundled plugin folders. If you prefer to build from source, run `go build -o om-code .` in the checkout with Go 1.22 or later.
+
+```bash
+./om-code claude
+./om-code opencode
+./om-code codex resume
+./om-code session box
+```
+
+The launcher passes arguments through to the agent. For Claude Code and OpenCode it loads the plugin for that run without editing your configuration. For Codex, install the plugin once using the [Codex setup](#codex), then run the launcher from tmux. `om-code session [name]` lists or selects the Codex meditation.
+
+The launcher uses the checkout next to the executable. You can symlink it onto your `PATH` or set `OM_CODE_ROOT` to the checkout if you move the binary.
+
+## Choose your agent
+
+| Agent | Where the meditation appears |
+| --- | --- |
+| [Claude Code](#claude-code) | Above the prompt |
+| [OpenCode](#opencode) | Above the prompt |
+| [Codex](#codex) | In a temporary tmux pane below Codex |
+
+### Claude Code
+
+Requires Claude Code 2.1.287 or later (mods).
+
+Try it without installing:
+
+```bash
+claude --plugin-dir ./claude
+```
+
+Or install it as a plugin:
+
+```text
+/plugin marketplace add ./
+/plugin install om-code@om-code
+```
+
+### OpenCode
+
+Requires OpenCode V2 with TUI plugins. Add the absolute path to this checkout’s `opencode/` folder to the `plugins` array in `~/.config/opencode/cli.json` (or `$XDG_CONFIG_HOME/opencode/cli.json`):
+
+```json
+{
+  "plugins": ["/absolute/path/to/om-code/opencode"]
+}
+```
+
+In the terminal UI, use `/om`, `/om box`, or `/om off`. If OpenCode is already open, use `/reload` to apply the config.
+
+### Codex
+
+Requires a local Codex CLI with plugin hooks (verified on 0.179.0), Node.js, and tmux. From this checkout, install the plugin:
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add om-code@om-code
+```
+
+Launch Codex from a tmux pane. Review and trust the om-code hooks when Codex prompts you, or open `/hooks` to review them later:
+
+```bash
+om-code codex    # if you built the Go launcher and put it on your PATH
+# Or run the wrapper directly:
+bash /absolute/path/to/om-code/codex/with-om.sh
+```
+
+The wrapper forwards arguments to Codex, so you can also use `with-om.sh resume` or `with-om.sh -C /path/to/project`. Run the following in a shell (you can use another pane while Codex is running):
+
+```bash
+node /absolute/path/to/om-code/codex/om.mjs       # list sessions
+node /absolute/path/to/om-code/codex/om.mjs box   # select box breathing
+node /absolute/path/to/om-code/codex/om.mjs off   # hide the meditation
+```
+
+## Switch sessions
+
+Send a prompt and the terminal shows the active meditation while the agent works:
+
+```text
+ om-code · Breathe · /om to switch
+ Breathe in  ████████░░░░░░░░
+ The agent is working. You do not need to watch every step.
+```
+
+Claude Code and OpenCode use `/om`. Codex uses `om-code session` (or `node /path/to/om-code/codex/om.mjs`) with the same arguments. Each agent remembers its selection across launches.
+
+| Command | Effect |
+| --- | --- |
+| `/om` | List sessions and show the active one. |
+| `/om box` | Switch to the session named `box`. The choice is kept for later sessions. |
+| `/om off` | Stop showing meditations. |
+
+Built-in sessions:
+
+- `breathe` — a slow 4-2-6 breath with gentle reminders
+- `box` — box breathing, four equal counts
+- `unclench` — a slow body scan
+- `drift` — drifting waves and thoughts that pass
+
+## Make your own session
+
+A session is a JSON file in `~/.config/om-code/sessions/<name>.json` (or `$XDG_CONFIG_HOME/om-code/sessions/<name>.json`). All three agents use that folder and the same built-in sessions. The file name is the session name. A user file with the same name as a built-in session replaces it.
+
+Ask your coding agent, for example:
+
+```text
+Create an om-code meditation session called "rain": slow rain drops, a 4-6 breath, and three lines about letting thoughts fall away.
+```
+
+In Claude Code the `om-code:create-session` skill tells the agent the format. The next turn picks up the new file. Select it with `/om rain` in Claude Code or OpenCode, or `node /path/to/om-code/codex/om.mjs rain` in Codex.
+
+You can also write the file by hand. The format is in [docs/sessions.md](docs/sessions.md).
+
+## Develop
+
+```bash
+claude plugin validate ./claude   # static checks on the mod
+claude plugin test ./claude        # tests without a session
+```
+
+## Layout
+
+```text
+om-code/
+├── .agents/plugins/marketplace.json  # Codex marketplace
+├── .claude-plugin/marketplace.json   # Claude Code marketplace
+├── claude/                         # Claude Code mod and create-session skill
+│   ├── lib/sessions.mjs            # shared session parser and animation
+│   └── sessions/                  # built-in session files for all adapters
+├── codex/                          # Codex hooks, tmux launcher, session command
+├── opencode/                       # OpenCode V2 TUI plugin
+├── main.go                         # Go launcher
+└── docs/sessions.md                 # shared session format
+```

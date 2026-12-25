@@ -1,0 +1,12 @@
+{
+  "title": "Unclench",
+  "description": "A slow body scan while Claude works.",
+  "breath": { "in": 4, "hold": 1, "out": 6 },
+  "words": [
+    { "text": "Unclench your jaw. Let your tongue rest loose.", "seconds": 10 },
+    { "text": "Soften the space between your eyebrows.", "seconds": 10 },
+    { "text": "Feel your feet on the floor. You are supported.", "seconds": 10 },
+    { "text": "Roll your shoulders back, once, slowly.", "seconds": 10 },
+    { "text": "Open your hands. Let them rest.", "seconds": 10 }
+  ]
+}
