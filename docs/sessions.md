@@ -25,7 +25,7 @@ A session is one JSON object. It needs at least one of `breath`, `words` or `art
 | `description` | string | One short line shown when the user lists sessions. |
 | `breath` | object | A breathing guide. Fields `in`, `hold`, `out`, `rest` are seconds. Each field is optional; 0 skips that phase. At least one phase must be over 0. |
 | `words` | list | Lines shown in turn. Each item is a string, or `{ "text": "...", "seconds": 10 }`. Default: 10 seconds. |
-| `art` | object | `{ "frames": ["frame 1", "frame 2"], "seconds": 1.5 }`. Each frame is a string; use `\n` for more than one line. The frames cycle. A bare list of frames is also accepted. |
+| `art` | object | `{ "frames": ["frame 1", "frame 2"], "seconds": 1.5 }`. Each frame is a string; use `\n` for more than one line. The frames cycle. Shorter frames get blank lines at the bottom so the screen keeps one height. A bare list of frames is also accepted. |
 
 Limits: title 60 characters, description 160, each word 400, each art line 120 characters, 8 lines per frame, 60 frames, 50 words. Keep the whole screen small: one to two lines per word, and at most 4 lines of art. Long lines may wrap or get clipped depending on the terminal surface.
 

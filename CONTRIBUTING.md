@@ -9,6 +9,12 @@ go build -o om-code .
 go test ./...
 ```
 
+For changes to the shared session module, use Node.js 20 or later:
+
+```sh
+node --test lib/sessions.test.mjs
+```
+
 For Claude Code changes, run the plugin checks with a version of Claude Code that supports mods:
 
 ```sh
