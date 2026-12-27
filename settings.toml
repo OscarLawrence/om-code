@@ -1,0 +1,30 @@
+# Job settings for om-code. Read by /home/vindao/Projects/jobs/runner.py.
+
+# Cron format: minute hour day-of-month month day-of-week.
+# Daily at 09:00 local time. If the computer is off then, the job runs once
+# when it comes back online.
+schedule = "0 9 * * *"
+
+# Longest the agent session may run, in minutes.
+timeout_minutes = 60
+
+# The prompt is written to this command's stdin, run inside this folder.
+# The rtk hook rewrites git and go commands to "rtk git" and "rtk go", so allow both forms.
+command = ["claude", "-p", "--allowedTools", "Read", "Edit", "Write", "Bash(git:*)", "Bash(go:*)", "Bash(rtk git:*)", "Bash(rtk go:*)", "Bash(node --test:*)"]
+
+prompt = """
+Read VISION.md and AGENTS.md first.
+
+Make one small, well-tested change that moves om-code toward the vision.
+Pick the most useful next step you can finish in one session, and keep the change focused.
+
+Rules:
+- Work on a new branch named jobs/<today's date as YYYY-MM-DD>. Never commit to main.
+- Run `go test ./...` and `node --test lib/*.test.mjs`, and make sure both pass before committing.
+- Commit with a clear message that explains why the change helps.
+- Do not edit VISION.md.
+- If nothing useful is worth doing, make no changes and explain why in your final message.
+"""
+
+# Run after the session. Exit 0 means the session delivered a passing commit.
+check = "check.py"
