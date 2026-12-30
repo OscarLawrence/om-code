@@ -29,6 +29,8 @@ A session is one JSON object. It needs at least one of `breath`, `words` or `art
 
 Limits: title 60 characters, description 160, each word 400, each art line 120 characters, 8 lines per frame, 60 frames, 50 words. Keep the whole screen small: one to two lines per word, and at most 4 lines of art. Long lines may wrap or get clipped depending on the terminal surface.
 
+If a session does not show up, list the sessions with `/om` or `om-code session`. Files with a mistake appear under "Not loaded" with the reason, for example a breath phase in quotes or an art frame that is not a string.
+
 ## Example
 
 `~/.config/om-code/sessions/walk.json`:
